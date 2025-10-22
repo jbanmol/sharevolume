@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Archer Daniels Midland Share Volume Data">
+    <meta id="task-meta" data-task="ShareVolume" data-round="1" data-timestamp="2025-10-22T13:10:24.997827">
+    <title>Archer Daniels Midland Share Volume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-5">
+    <h1 id="share-entity-name" class="text-2xl font-bold mb-4">Archer Daniels Midland</h1>
+    <div class="bg-white p-4 rounded shadow">
+        <h2 class="text-xl font-semibold">Share Volume Data</h2>
+        <p>Max Shares Outstanding: <span id="share-max-value" class="font-bold">0</span> (FY: <span id="share-max-fy" class="font-bold">0</span>)</p>
+        <p>Min Shares Outstanding: <span id="share-min-value" class="font-bold">0</span> (FY: <span id="share-min-fy" class="font-bold">0</span>)</p>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const url = 'https://data.sec.gov/api/xbrl/companyconcept/CIK0000007084/dei/EntityCommonStockSharesOutstanding.json';
+            const options = { headers: { 'User-Agent': 'MyApp/1.0' } };
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                const data = await response.json();
+                const entityName = data.entityName;
+                const shares = data.units.shares.filter(entry => entry.fy > '2020' && !isNaN(entry.val));
+                const max = shares.reduce((prev, current) => (prev.val > current.val) ? prev : current);
+                const min = shares.reduce((prev, current) => (prev.val < current.val) ? prev : current);
+                document.title = entityName;
+                document.querySelector('#share-entity-name').textContent = entityName;
+                document.querySelector('#share-max-value').textContent = max.val;
+                document.querySelector('#share-max-fy').textContent = max.fy;
+                document.querySelector('#share-min-value').textContent = min.val;
+                document.querySelector('#share-min-fy').textContent = min.fy;
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.querySelector('#share-max-value').textContent = '0';
+                document.querySelector('#share-max-fy').textContent = 'N/A';
+                document.querySelector('#share-min-value').textContent = '0';
+                document.querySelector('#share-min-fy').textContent = 'N/A';
+            }
+        });
+    </script>
+</body>
+</html>
